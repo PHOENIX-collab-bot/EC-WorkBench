@@ -5,6 +5,7 @@ USE ec_workbench;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS sys_refresh_token;
 DROP TABLE IF EXISTS sys_user;
 CREATE TABLE sys_user (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -66,6 +67,7 @@ CREATE TABLE sys_user_role (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   merchant_id BIGINT UNSIGNED NOT NULL DEFAULT 1,
   user_id BIGINT UNSIGNED NOT NULL,
+  family_id CHAR(36) NOT NULL,
   role_id BIGINT UNSIGNED NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   created_by BIGINT UNSIGNED NOT NULL DEFAULT 0,
@@ -199,7 +201,26 @@ CREATE TABLE inventory_record (
   remark VARCHAR(255) DEFAULT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uk_record_no (merchant_id, record_no)
+  UNIQUE KEY uk_record_no (merchant_id, record_no),
+  UNIQUE KEY uk_inventory_biz (merchant_id, product_id, biz_type, biz_no)
 ) ENGINE=InnoDB;
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+DROP TABLE IF EXISTS sys_refresh_token;
+CREATE TABLE sys_refresh_token (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  merchant_id BIGINT UNSIGNED NOT NULL DEFAULT 1,
+  user_id BIGINT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  revoked_at DATETIME DEFAULT NULL,
+  replaced_by_hash CHAR(64) DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_used_at DATETIME DEFAULT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_refresh_token_hash (token_hash),
+  KEY idx_refresh_user (merchant_id, user_id, revoked_at),
+  KEY idx_refresh_family (merchant_id, family_id, revoked_at),
+  KEY idx_refresh_expire (expires_at)
+) ENGINE=InnoDB;

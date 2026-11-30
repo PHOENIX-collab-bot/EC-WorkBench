@@ -92,6 +92,7 @@
         SET order_status = #{orderStatus},
             updated_by = #{updatedBy}
         WHERE id = #{id} AND merchant_id = 1 AND is_deleted = 0
+          AND order_status = 2 AND pay_status = 2 AND delivery_status = 2
     </update>
 
     <update id="deliver">
@@ -102,6 +103,7 @@
             seller_remark  = #{sellerRemark},
             updated_by     = #{updatedBy}
         WHERE id = #{id} AND merchant_id = 1 AND is_deleted = 0
+          AND order_status = 1 AND pay_status = 2 AND delivery_status = 0
     </update>
 
 </mapper>

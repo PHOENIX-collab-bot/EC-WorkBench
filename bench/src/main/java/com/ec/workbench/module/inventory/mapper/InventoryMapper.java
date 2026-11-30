@@ -24,6 +24,10 @@ public interface InventoryMapper {
 
     Product selectProductById(@Param("productId") Long productId);
 
+    InventoryRecord selectByBizKey(@Param("productId") Long productId,
+                                   @Param("bizType") Integer bizType,
+                                   @Param("bizNo") String bizNo);
+
     int updateProductStock(@Param("productId") Long productId,
                            @Param("stockQuantity") Integer stockQuantity,
                            @Param("updatedBy") Long updatedBy);

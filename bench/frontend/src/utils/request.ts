@@ -10,8 +10,7 @@ const service: AxiosInstance = axios.create({
   timeout: 10000
 });
 
-let refreshing = false;
-let queue: Array<(token: string) => void> = [];
+let refreshPromise: Promise<LoginResponse> | null = null;
 
 service.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const token = useAuthStore.getState().token;
@@ -25,46 +24,36 @@ service.interceptors.response.use(
   (resp: AxiosResponse) => resp,
   async (error: AxiosError) => {
     const originalConfig = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
-    if (error.response?.status === 401 && originalConfig && !originalConfig._retry) {
+    if (error.response?.status === 401 && originalConfig && !originalConfig._retry && originalConfig.url !== '/auth/login') {
       originalConfig._retry = true;
       const { token, setLogin, logout } = useAuthStore.getState();
-      if (!token) {
-        logout();
-        location.href = '/login';
-        return Promise.reject(error);
-      }
 
-      if (!refreshing) {
-        refreshing = true;
-        try {
-          const refreshResp = await axios.post<Result<LoginResponse>>('/api/auth/refresh', { refreshToken: token });
+      if (!refreshPromise) {
+        refreshPromise = (async () => {
+          const refreshResp = await axios.post<Result<LoginResponse>>('/api/auth/refresh', {}, { timeout: 10000 });
           if (refreshResp.data.code !== 0) {
             throw new Error(refreshResp.data.message || '刷新失败');
           }
           const refreshed = refreshResp.data.data;
-          setLogin(refreshed);
-          queue.forEach((cb) => cb(refreshed.token));
-          queue = [];
-          originalConfig.headers.Authorization = `Bearer ${refreshed.token}`;
-          return service(originalConfig);
-        } catch (e) {
-          logout();
-          message.error('登录已过期，请重新登录');
-          location.href = '/login';
-          return Promise.reject(e);
-        } finally {
-          refreshing = false;
-        }
-      }
-
-      return new Promise((resolve) => {
-        queue.push((newToken: string) => {
-          if (originalConfig.headers) {
-            originalConfig.headers.Authorization = `Bearer ${newToken}`;
+          if (useAuthStore.getState().token !== token) {
+            throw new Error('登录状态已变更');
           }
-          resolve(service(originalConfig));
+          setLogin(refreshed);
+          return refreshed;
+        })().catch((e: unknown) => {
+          if (useAuthStore.getState().token === token) {
+            logout();
+            message.error('登录已过期，请重新登录');
+            location.href = '/login';
+          }
+          throw e;
+        }).finally(() => {
+          refreshPromise = null;
         });
-      });
+      }
+      const refreshed = await refreshPromise;
+      originalConfig.headers.Authorization = `Bearer ${refreshed.token}`;
+      return service(originalConfig);
     }
 
     message.error((error.response?.data as { message?: string } | undefined)?.message || error.message || '网络异常');

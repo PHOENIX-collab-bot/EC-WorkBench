@@ -26,6 +26,36 @@ VALUES
 (402,1,400,'库存预警',2,'/inventory/warn','inventory:warn:list',42,1,0,1,1),
 (500,1,0,'仪表盘',2,'/dashboard','dashboard:view',1,1,0,1,1);
 
+INSERT INTO sys_menu(merchant_id, parent_id, menu_name, menu_type, route_path, perms, sort_no, status, is_deleted, created_by, updated_by)
+SELECT 1, 0, permissions.permission_name, 3, NULL, permissions.permission_code, permissions.sort_no, 1, 0, 0, 0
+FROM (
+    SELECT '查询商品' permission_name, 'product:read' permission_code, 1 sort_no UNION ALL
+    SELECT '新建商品', 'product:create', 2 UNION ALL
+    SELECT '编辑商品', 'product:update', 3 UNION ALL
+    SELECT '上下架商品', 'product:status', 4 UNION ALL
+    SELECT '删除商品', 'product:delete', 5 UNION ALL
+    SELECT '查询商品分类', 'product:category:read', 6 UNION ALL
+    SELECT '新建商品分类', 'product:category:create', 7 UNION ALL
+    SELECT '编辑商品分类', 'product:category:update', 8 UNION ALL
+    SELECT '查询订单', 'order:read', 9 UNION ALL
+    SELECT '订单完成', 'order:complete', 10 UNION ALL
+    SELECT '订单发货', 'order:deliver', 11 UNION ALL
+    SELECT '查询库存预警', 'inventory:warn:read', 12 UNION ALL
+    SELECT '查询库存流水', 'inventory:record:read', 13 UNION ALL
+    SELECT '调整库存', 'inventory:record:create', 14 UNION ALL
+    SELECT '查询用户', 'sys:user:read', 15 UNION ALL
+    SELECT '新建用户', 'sys:user:create', 16 UNION ALL
+    SELECT '编辑用户及角色分配', 'sys:user:update', 17 UNION ALL
+    SELECT '删除用户', 'sys:user:delete', 18 UNION ALL
+    SELECT '查询角色', 'sys:role:read', 19 UNION ALL
+    SELECT '查询菜单', 'sys:menu:read', 20
+) permissions
+WHERE NOT EXISTS (
+    SELECT 1 FROM sys_menu existing
+    WHERE existing.merchant_id = 1 AND existing.perms = permissions.permission_code
+      AND existing.is_deleted = 0
+);
+
 INSERT INTO sys_user_role(merchant_id, user_id, role_id, created_by)
 VALUES (1,1,1,1),(1,2,2,1);
 
@@ -35,6 +65,31 @@ SELECT 1,1,id,1 FROM sys_menu WHERE merchant_id=1;
 INSERT INTO sys_role_menu(merchant_id, role_id, menu_id, created_by)
 VALUES
 (1,2,500,1),(1,2,200,1),(1,2,202,1),(1,2,300,1),(1,2,301,1),(1,2,400,1),(1,2,401,1),(1,2,402,1);
+
+INSERT INTO sys_role_menu (merchant_id, role_id, menu_id, created_by)
+SELECT 1, existing_assignment.role_id, action_permission.id, 1
+FROM sys_role_menu existing_assignment
+JOIN sys_menu existing_permission ON existing_permission.id = existing_assignment.menu_id
+JOIN sys_menu action_permission ON action_permission.merchant_id = 1 AND action_permission.is_deleted = 0
+WHERE existing_assignment.merchant_id = 1 AND existing_assignment.role_id = 2
+  AND existing_permission.merchant_id = 1 AND existing_permission.is_deleted = 0
+  AND (
+    (existing_permission.perms = 'product:list'
+      AND action_permission.perms IN ('product:create', 'product:update', 'product:status'))
+    OR (existing_permission.perms = 'product:category:list'
+      AND action_permission.perms IN ('product:category:create', 'product:category:update'))
+    OR (existing_permission.perms = 'order:list'
+      AND action_permission.perms IN ('order:complete', 'order:deliver'))
+    OR (existing_permission.perms = 'inventory:record:list'
+      AND action_permission.perms = 'inventory:record:create')
+    OR (existing_permission.perms = 'sys:role:list'
+      AND action_permission.perms = 'sys:role:read')
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM sys_role_menu existing
+    WHERE existing.merchant_id = 1 AND existing.role_id = existing_assignment.role_id
+      AND existing.menu_id = action_permission.id
+  );
 
 INSERT INTO product_category(id, merchant_id, parent_id, category_name, category_code, level_no, tree_path, sort_no, status, is_deleted, created_by, updated_by)
 VALUES

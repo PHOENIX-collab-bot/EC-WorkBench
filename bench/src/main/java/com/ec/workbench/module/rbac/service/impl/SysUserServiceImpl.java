@@ -7,6 +7,7 @@ import com.ec.workbench.module.rbac.dto.SysUserUpdateDTO;
 import com.ec.workbench.module.rbac.entity.SysUser;
 import com.ec.workbench.module.rbac.mapper.SysRoleMapper;
 import com.ec.workbench.module.rbac.mapper.SysUserMapper;
+import com.ec.workbench.module.auth.mapper.RefreshTokenMapper;
 import com.ec.workbench.module.rbac.service.SysUserService;
 import com.ec.workbench.module.rbac.vo.SysUserVO;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.HashSet;
 
 @Service
 @RequiredArgsConstructor
@@ -22,10 +24,12 @@ public class SysUserServiceImpl implements SysUserService {
     private final SysUserMapper sysUserMapper;
     private final SysRoleMapper sysRoleMapper;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenMapper refreshTokenMapper;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void create(SysUserCreateDTO dto, Long operatorId) {
+        validateRoleIds(dto.getRoleIds(), operatorId);
         if (sysUserMapper.countByUsername(dto.getUsername()) > 0) {
             throw new BusinessException(4004, "用户名已存在");
         }
@@ -59,7 +63,7 @@ public class SysUserServiceImpl implements SysUserService {
             vo.setMobile(u.getMobile());
             vo.setStatus(u.getStatus());
             vo.setCreatedAt(u.getCreatedAt());
-            vo.setRoleCodes(List.of());
+            vo.setRoleCodes(sysRoleMapper.selectRoleCodesByUserId(u.getId()));
             return vo;
         }).toList();
 
@@ -69,6 +73,7 @@ public class SysUserServiceImpl implements SysUserService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void update(Long id, SysUserUpdateDTO dto, Long operatorId) {
+        validateRoleIds(dto.getRoleIds(), operatorId);
         SysUser old = sysUserMapper.selectById(id);
         if (old == null) {
             throw new BusinessException(404, "用户不存在");
@@ -86,9 +91,14 @@ public class SysUserServiceImpl implements SysUserService {
         for (Long roleId : dto.getRoleIds()) {
             sysRoleMapper.insertUserRole(id, roleId, operatorId == null ? 0L : operatorId);
         }
+        if ((dto.getPassword() != null && !dto.getPassword().isBlank())
+                || dto.getStatus() == null || dto.getStatus() != 1) {
+            refreshTokenMapper.revokeByUserId(id);
+        }
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void delete(Long id, Long operatorId) {
         SysUser old = sysUserMapper.selectById(id);
         if (old == null) {
@@ -96,5 +106,18 @@ public class SysUserServiceImpl implements SysUserService {
         }
         sysUserMapper.softDelete(id, operatorId == null ? 0L : operatorId);
         sysRoleMapper.deleteUserRoles(id);
+        refreshTokenMapper.revokeByUserId(id);
+    }
+
+    private void validateRoleIds(List<Long> roleIds, Long operatorId) {
+        if (roleIds == null || roleIds.isEmpty() || new HashSet<>(roleIds).size() != roleIds.size()) {
+            throw new BusinessException(4004, "请为用户分配不重复的有效角色");
+        }
+        for (Long roleId : roleIds) {
+            if (roleId == null || operatorId == null
+                    || sysRoleMapper.countAssignableRole(roleId, operatorId) != 1) {
+                throw new BusinessException(4004, "所选角色不存在、已停用或无权分配");
+            }
+        }
     }
 }

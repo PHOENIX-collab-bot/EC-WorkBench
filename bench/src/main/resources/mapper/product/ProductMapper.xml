@@ -92,13 +92,12 @@
             product_name = #{productName},
             sub_title = #{subTitle},
             brand_name = #{brandName},
-            unit_name = #{unitName},
+            <if test="unitName != null">unit_name = #{unitName},</if>
             main_image = #{mainImage},
             sale_price = #{salePrice},
-            cost_price = #{costPrice},
-            market_price = #{marketPrice},
-            stock_quantity = #{stockQuantity},
-            stock_warn_threshold = #{stockWarnThreshold},
+            <if test="costPrice != null">cost_price = #{costPrice},</if>
+            <if test="marketPrice != null">market_price = #{marketPrice},</if>
+            <if test="stockWarnThreshold != null">stock_warn_threshold = #{stockWarnThreshold},</if>
             remark = #{remark},
             updated_by = #{updatedBy}
         </set>

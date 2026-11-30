@@ -102,7 +102,7 @@ export default function ProductEditPage(): JSX.Element {
           <Form.Item label="销售价" name="salePrice" rules={[{ required: true }]}><InputNumber style={{ width: '100%' }} min={0} /></Form.Item>
           <Form.Item label="成本价" name="costPrice" rules={[{ required: true }]}><InputNumber style={{ width: '100%' }} min={0} /></Form.Item>
           <Form.Item label="市场价" name="marketPrice" rules={[{ required: true }]}><InputNumber style={{ width: '100%' }} min={0} /></Form.Item>
-          <Form.Item label="库存" name="stockQuantity"><InputNumber style={{ width: '100%' }} min={0} /></Form.Item>
+          {!id && <Form.Item label="初始库存" name="stockQuantity"><InputNumber style={{ width: '100%' }} min={0} /></Form.Item>}
           <Form.Item label="预警值" name="stockWarnThreshold"><InputNumber style={{ width: '100%' }} min={0} /></Form.Item>
           <Form.Item label="备注" name="remark"><Input.TextArea rows={3} /></Form.Item>
           <Space>

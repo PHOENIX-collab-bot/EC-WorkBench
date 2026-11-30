@@ -45,7 +45,12 @@ public class OrderServiceImpl implements OrderService {
         if (old == null || old.getIsDeleted() == 1) {
             throw new BusinessException(404, "订单不存在");
         }
-        orderMapper.updateStatus(id, orderStatus, operatorId == null ? 0L : operatorId);
+        if (!Integer.valueOf(3).equals(orderStatus)) {
+            throw new BusinessException(4004, "当前接口仅支持确认收货完成，其他状态请通过对应业务流程变更");
+        }
+        if (orderMapper.updateStatus(id, orderStatus, operatorId == null ? 0L : operatorId) == 0) {
+            throw new BusinessException(409, "仅已付款且待收货的订单可以完成，请刷新订单状态");
+        }
     }
 
     @Override
@@ -58,6 +63,11 @@ public class OrderServiceImpl implements OrderService {
         if (dto.getSellerRemark() != null && !dto.getSellerRemark().isBlank()) {
             remark = remark + "; 备注:" + dto.getSellerRemark();
         }
-        orderMapper.deliver(id, remark, LocalDateTime.now(), operatorId == null ? 0L : operatorId);
+        if (remark.length() > 255) {
+            throw new BusinessException(4004, "物流信息与备注合计不能超过255字");
+        }
+        if (orderMapper.deliver(id, remark, LocalDateTime.now(), operatorId == null ? 0L : operatorId) == 0) {
+            throw new BusinessException(409, "仅已付款且待发货的订单可以发货，请刷新订单状态");
+        }
     }
 }

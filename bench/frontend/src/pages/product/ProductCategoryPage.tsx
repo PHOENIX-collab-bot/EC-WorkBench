@@ -49,7 +49,7 @@ export default function ProductCategoryPage(): JSX.Element {
           <Select style={{ width: 120 }} allowClear options={[{ label: '启用', value: 1 }, { label: '停用', value: 0 }]} />
         </Form.Item>
         <Form.Item><PermissionButton perm="product:category:list" type="primary" htmlType="submit">查询</PermissionButton></Form.Item>
-        <Form.Item><PermissionButton perm="product:category:list" onClick={() => { setKeyword(''); setStatus(undefined); void load(undefined); }}>重置</PermissionButton></Form.Item>
+        <Form.Item><PermissionButton perm="product:category:read" onClick={() => { setKeyword(''); setStatus(undefined); void load(undefined); }}>重置</PermissionButton></Form.Item>
       </Form>
       <Table
         style={{ marginTop: 16 }}

@@ -16,15 +16,18 @@ export default function OrderListPage(): JSX.Element {
 
   const load = async (): Promise<void> => {
     setLoading(true);
-    const res = await getOrderPageApi(query);
-    setData(res.list);
-    setTotal(res.total);
-    setLoading(false);
+    try {
+      const res = await getOrderPageApi(query);
+      setData(res.list);
+      setTotal(res.total);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     void load();
-  }, [query.pageNo, query.pageSize]);
+  }, [query]);
 
   const columns: ColumnsType<OrderVO> = [
     { title: '订单号', dataIndex: 'orderNo' },
@@ -40,8 +43,8 @@ export default function OrderListPage(): JSX.Element {
       title: '操作',
       render: (_, row) => (
         <Space>
-          <PermissionButton perm="order:list" size="small" onClick={() => navigate(`/order/detail/${row.id}`)}>详情</PermissionButton>
-          <PermissionButton perm="order:list" size="small" onClick={async () => { await updateOrderStatusApi(row.id, 3); void load(); }}>完成</PermissionButton>
+          <PermissionButton perm="order:read" size="small" onClick={() => navigate(`/order/detail/${row.id}`)}>详情</PermissionButton>
+          <PermissionButton perm="order:complete" size="small" disabled={row.orderStatus !== 2 || row.payStatus !== 2 || row.deliveryStatus !== 2} onClick={async () => { await updateOrderStatusApi(row.id, 3); void load(); }}>完成</PermissionButton>
         </Space>
       )
     }
@@ -65,7 +68,7 @@ export default function OrderListPage(): JSX.Element {
         <Form.Item name="orderStatus"><Select style={{ width: 120 }} allowClear options={[0, 1, 2, 3, 4, 5].map((n) => ({ label: n, value: n }))} /></Form.Item>
         <Form.Item name="customerKeyword"><Input placeholder="用户(姓名/手机)" /></Form.Item>
         <Form.Item name="timeRange"><DatePicker.RangePicker showTime /></Form.Item>
-        <Form.Item><PermissionButton perm="order:list" type="primary" htmlType="submit">查询</PermissionButton></Form.Item>
+        <Form.Item><PermissionButton perm="order:read" type="primary" htmlType="submit">查询</PermissionButton></Form.Item>
       </Form>
       <Table
         rowKey="id"

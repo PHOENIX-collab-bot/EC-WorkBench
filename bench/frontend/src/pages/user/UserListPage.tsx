@@ -31,7 +31,7 @@ export default function UserListPage(): JSX.Element {
       title: '操作',
       render: (_, row) => (
         <PermissionButton
-          perm="sys:user:list"
+          perm="sys:user:delete"
           danger
           size="small"
           onClick={() => {

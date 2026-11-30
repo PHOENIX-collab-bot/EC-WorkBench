@@ -86,8 +86,8 @@ bench/
 Run under `bench` directory:
 
 ```bash
-mysql -uroot -p123456 < db/schema.sql
-mysql -uroot -p123456 < db/data.sql
+mysql -uroot -p < db/schema.sql
+mysql -uroot -p < db/data.sql
 ```
 
 Default database name: `ec_workbench`
@@ -125,6 +125,8 @@ Vite proxy is preconfigured: `/api -> http://localhost:8090`
 - Output: operational suggestions around diagnosis, direction, risks, and actions
 
 > Recommendation: inject `deepseek.api-key` through environment variables or private configuration. Do not expose real keys in public repositories.
+
+Access tokens expire after 15 minutes by default. Refresh sessions last 30 days by default and use an HttpOnly cookie. For an existing database, back it up and run `bench/db/migration/002_refresh_tokens.sql`, `003_inventory_idempotency.sql`, and `004_rbac_action_permissions.sql` in order. Check for duplicate inventory business keys before migration 003. Keep the refresh cookie Secure flag enabled in production. Local HTTP development requires `AUTH_REFRESH_COOKIE_SECURE=false`.
 
 ## 🔑 Default Test Data
 

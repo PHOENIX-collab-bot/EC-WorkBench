@@ -54,7 +54,7 @@ export interface ProductForm {
   salePrice: number;
   costPrice: number;
   marketPrice: number;
-  stockQuantity: number;
+  stockQuantity?: number;
   stockWarnThreshold: number;
   remark?: string;
 }

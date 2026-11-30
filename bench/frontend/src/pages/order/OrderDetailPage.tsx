@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Button, Card, Descriptions, Form, Input, Modal, Space, Table } from 'antd';
+import { Card, Descriptions, Form, Input, Modal, Space, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useParams } from 'react-router-dom';
 import { deliverOrderApi, getOrderDetailApi } from '@/api/order';
+import PermissionButton from '@/components/PermissionButton';
 import type { OrderDetailVO, OrderItemVO } from '@/types/order';
 
 export default function OrderDetailPage(): JSX.Element {
@@ -27,7 +28,7 @@ export default function OrderDetailPage(): JSX.Element {
 
   return (
     <div className="page-card">
-      <Card title="订单信息" extra={<Space><Button onClick={() => setOpen(true)}>发货</Button></Space>}>
+      <Card title="订单信息" extra={<Space><PermissionButton perm="order:deliver" disabled={!detail || detail.orderStatus !== 1 || detail.payStatus !== 2 || detail.deliveryStatus !== 0} onClick={() => setOpen(true)}>发货</PermissionButton></Space>}>
         <Descriptions column={2}>
           <Descriptions.Item label="订单号">{detail?.orderNo}</Descriptions.Item>
           <Descriptions.Item label="状态">{detail?.orderStatus}</Descriptions.Item>

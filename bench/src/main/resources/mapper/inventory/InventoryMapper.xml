@@ -78,6 +78,14 @@
         FROM product
         WHERE id = #{productId} AND merchant_id = 1
         LIMIT 1
+        FOR UPDATE
+    </select>
+
+    <select id="selectByBizKey" resultType="com.ec.workbench.module.inventory.entity.InventoryRecord">
+        SELECT * FROM inventory_record
+        WHERE merchant_id = 1 AND product_id = #{productId}
+          AND biz_type = #{bizType} AND biz_no = #{bizNo}
+        LIMIT 1
     </select>
 
     <update id="updateProductStock">
