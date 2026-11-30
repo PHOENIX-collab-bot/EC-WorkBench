@@ -140,7 +140,7 @@ In `bench/db/data.sql`, sample accounts use placeholder `password_hash`. Replace
 1. **Backend fails to start**: ensure MySQL is running and datasource settings in `application.yml` are correct.
 2. **401 Unauthorized**: verify `Authorization: Bearer <token>` header.
 3. **Login failed**: confirm `sys_user.password_hash` is a valid BCrypt hash.
-4. **AI API errors**: check DeepSeek key, network connectivity, and API quota.
+4. **AI API errors**: check API key, network connectivity, and API quota.
 
 ## 📚 Documentation
 
