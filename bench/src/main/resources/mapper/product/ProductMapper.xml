@@ -88,21 +88,24 @@
     <update id="updateById">
         UPDATE product
         <set>
-            category_id = #{categoryId},
-            product_name = #{productName},
-            sub_title = #{subTitle},
-            brand_name = #{brandName},
-            unit_name = #{unitName},
-            main_image = #{mainImage},
-            sale_price = #{salePrice},
-            cost_price = #{costPrice},
-            market_price = #{marketPrice},
-            stock_quantity = #{stockQuantity},
-            stock_warn_threshold = #{stockWarnThreshold},
-            remark = #{remark},
-            updated_by = #{updatedBy}
+            category_id = #{product.categoryId},
+            product_name = #{product.productName},
+            sub_title = #{product.subTitle},
+            brand_name = #{product.brandName},
+            <if test="product.unitName != null">unit_name = #{product.unitName},</if>
+            main_image = #{product.mainImage},
+            sale_price = #{product.salePrice},
+            <if test="product.costPrice != null">cost_price = #{product.costPrice},</if>
+            <if test="product.marketPrice != null">market_price = #{product.marketPrice},</if>
+            <if test="product.stockQuantity != null">stock_quantity = #{product.stockQuantity},</if>
+            <if test="product.stockWarnThreshold != null">stock_warn_threshold = #{product.stockWarnThreshold},</if>
+            remark = #{product.remark},
+            updated_by = #{product.updatedBy}
         </set>
-        WHERE id = #{id} AND merchant_id = 1 AND is_deleted = 0
+        WHERE id = #{product.id} AND merchant_id = 1 AND is_deleted = 0
+        <if test="product.stockQuantity != null">
+            AND stock_quantity = #{expectedStock} AND stock_locked &lt;= #{product.stockQuantity}
+        </if>
     </update>
 
     <update id="updateStatus">

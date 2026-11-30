@@ -86,8 +86,8 @@ bench/
 在 `bench` 目录执行：
 
 ```bash
-mysql -uroot -p123456 < db/schema.sql
-mysql -uroot -p123456 < db/data.sql
+mysql -uroot -p < db/schema.sql
+mysql -uroot -p < db/data.sql
 ```
 
 默认库名：`ec_workbench`

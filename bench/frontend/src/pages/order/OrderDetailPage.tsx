@@ -27,7 +27,7 @@ export default function OrderDetailPage(): JSX.Element {
 
   return (
     <div className="page-card">
-      <Card title="订单信息" extra={<Space><Button onClick={() => setOpen(true)}>发货</Button></Space>}>
+        <Card title="订单信息" extra={<Space><Button disabled={!detail || detail.orderStatus !== 1 || detail.payStatus !== 2 || detail.deliveryStatus !== 0} onClick={() => setOpen(true)}>发货</Button></Space>}>
         <Descriptions column={2}>
           <Descriptions.Item label="订单号">{detail?.orderNo}</Descriptions.Item>
           <Descriptions.Item label="状态">{detail?.orderStatus}</Descriptions.Item>

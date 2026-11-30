@@ -3,9 +3,11 @@ import com.ec.workbench.common.result.Result;
 import com.ec.workbench.module.rbac.service.SysRoleService;
 import com.ec.workbench.module.rbac.vo.SysRoleVO;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 @RestController
+@PreAuthorize("hasAuthority('sys:role:list')")
 @RequestMapping("/api/sys/roles")
 @RequiredArgsConstructor
 public class SysRoleController {

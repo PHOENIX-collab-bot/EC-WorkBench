@@ -87,7 +87,12 @@ public class ProductServiceImpl implements ProductService {
         p.setStockWarnThreshold(dto.getStockWarnThreshold());
         p.setRemark(dto.getRemark());
         p.setUpdatedBy(operatorId == null ? 0L : operatorId);
-        productMapper.updateById(p);
+        if (dto.getStockQuantity() != null && dto.getStockQuantity() < old.getStockLocked()) {
+            throw new BusinessException(4004, "库存不能小于已锁定库存");
+        }
+        if (productMapper.updateById(p, old.getStockQuantity()) == 0) {
+            throw new BusinessException(409, "商品库存已变更，请刷新后重试");
+        }
     }
 
     @Override

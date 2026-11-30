@@ -59,7 +59,7 @@ public class SysUserServiceImpl implements SysUserService {
             vo.setMobile(u.getMobile());
             vo.setStatus(u.getStatus());
             vo.setCreatedAt(u.getCreatedAt());
-            vo.setRoleCodes(List.of());
+            vo.setRoleCodes(sysRoleMapper.selectRoleCodesByUserId(u.getId()));
             return vo;
         }).toList();
 
@@ -89,6 +89,7 @@ public class SysUserServiceImpl implements SysUserService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void delete(Long id, Long operatorId) {
         SysUser old = sysUserMapper.selectById(id);
         if (old == null) {

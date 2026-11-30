@@ -11,10 +11,12 @@ import com.ec.workbench.module.order.vo.OrderVO;
 import com.ec.workbench.security.CurrentUserContext;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@PreAuthorize("hasAuthority('order:list')")
 @RequestMapping("/api/orders")
 @RequiredArgsConstructor
 @Validated

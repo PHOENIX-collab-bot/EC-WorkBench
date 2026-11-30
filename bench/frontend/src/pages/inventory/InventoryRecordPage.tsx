@@ -25,7 +25,7 @@ export default function InventoryRecordPage(): JSX.Element {
     setTotal(res.total);
   };
 
-  useEffect(() => { void load(); }, [query.pageNo, query.pageSize]);
+  useEffect(() => { void load(); }, [query]);
 
   const columns: ColumnsType<InventoryRecordVO> = [
     { title: '流水号', dataIndex: 'recordNo' },

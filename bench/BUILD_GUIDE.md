@@ -49,8 +49,8 @@ mysql --version
 在项目根目录 `bench/` 下执行：
 
 ```bash
-mysql -uroot -p123456 < db/schema.sql
-mysql -uroot -p123456 < db/data.sql
+mysql -uroot -p < db/schema.sql
+mysql -uroot -p < db/data.sql
 ```
 
 脚本会完成：
@@ -88,6 +88,8 @@ new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("y
 - `jwt.*`：JWT 密钥与过期时间
 - `deepseek.*`：AI 服务地址与密钥
 
+启动前必须在终端或 IDE 中设置 `DB_PASS` 和至少 32 字节的 `JWT_SECRET`。AI 功能还需要 `DEEPSEEK_API_KEY`。项目不会自动将 `.env` 文件加载为 Spring Boot 环境变量。
+
 建议使用环境变量注入敏感配置（示例）：
 
 ```yaml
@@ -95,10 +97,10 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/ec_workbench?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
     username: ${DB_USER:root}
-    password: ${DB_PASS:123456}
+    password: ${DB_PASS}
 
 jwt:
-  secret: ${JWT_SECRET:ReplaceWithAtLeast32BytesSecretKey_2026_ECWorkbench}
+  secret: ${JWT_SECRET}
 
 deepseek:
   api-key: ${DEEPSEEK_API_KEY:}
@@ -140,7 +142,7 @@ Windows：
 - 过滤器：`JwtAuthenticationFilter`
 - 安全配置：`SecurityConfig`
 
-当前 `/api/ai/**` 放开了匿名访问；生产建议改为登录后访问并增加频控。
+AI endpoints require an authenticated user. Rate limits and quotas are pending review.
 
 
 

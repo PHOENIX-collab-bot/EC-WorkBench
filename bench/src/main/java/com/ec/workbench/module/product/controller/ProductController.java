@@ -13,10 +13,12 @@ import com.ec.workbench.module.product.vo.ProductVO;
 import com.ec.workbench.security.CurrentUserContext;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@PreAuthorize("hasAuthority('product:list')")
 @RequestMapping("/api/products")
 @RequiredArgsConstructor
 @Validated

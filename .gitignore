@@ -2,3 +2,21 @@
 /.idea
 /.codex
 /../target
+
+# Local credentials, runtime data and generated files
+**/node_modules/
+**/.env
+**/.env.*
+!**/.env.example
+**/application-local.yml
+**/application-local.yaml
+**/application-*.local.yml
+**/*.log
+**/*.tsbuildinfo
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+/.aws/
+/bench/frontend/vite.config.js
+/bench/frontend/vite.config.d.ts

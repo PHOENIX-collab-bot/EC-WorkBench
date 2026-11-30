@@ -1,6 +1,7 @@
 package com.ec.workbench.module.ai.service.impl;
 
 import com.ec.workbench.module.ai.dto.AiAssistantAskDTO;
+import com.ec.workbench.common.exception.BusinessException;
 import com.ec.workbench.module.ai.dto.CopywritingGenerateDTO;
 import com.ec.workbench.module.ai.service.AiCopywritingService;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -73,7 +74,7 @@ public class AiCopywritingServiceImpl implements AiCopywritingService {
     private String callDeepSeek(String systemMessage, String userMessage, int maxTokens, double temperature) {
 
         if (apiKey == null || apiKey.isBlank()) {
-            throw new RuntimeException("AI调用失败: 未配置 DEEPSEEK_API_KEY");
+            throw new BusinessException(503, "AI服务尚未配置");
         }
 
         Map<String, Object> requestBody = new HashMap<>();
@@ -126,8 +127,8 @@ public class AiCopywritingServiceImpl implements AiCopywritingService {
             return content.trim();
 
         } catch (Exception e) {
-            log.error("调用DeepSeek API失败", e);
-            throw new RuntimeException("AI调用失败: " + e.getMessage());
+            log.warn("调用DeepSeek API失败，异常类型: {}", e.getClass().getSimpleName());
+            throw new BusinessException(502, "AI服务调用失败，请稍后重试");
         }
     }
 }

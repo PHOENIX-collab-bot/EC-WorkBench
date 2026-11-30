@@ -9,6 +9,8 @@ import com.ec.workbench.module.rbac.mapper.SysRoleMapper;
 import com.ec.workbench.security.JwtProperties;
 import com.ec.workbench.security.JwtUtil;
 import com.ec.workbench.security.LoginUser;
+import com.ec.workbench.security.CustomUserDetailsService;
+import org.springframework.security.core.AuthenticationException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -27,6 +29,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtProperties jwtProperties;
     private final SysRoleMapper sysRoleMapper;
     private final SysMenuMapper sysMenuMapper;
+    private final CustomUserDetailsService userDetailsService;
 
     @Override
     public LoginVO login(LoginRequest request) {
@@ -49,6 +52,14 @@ public class AuthServiceImpl implements AuthService {
         }
         if (username == null || userId == null) {
             throw new BusinessException(401, "refreshToken无效");
+        }
+        try {
+            LoginUser user = (LoginUser) userDetailsService.loadUserByUsername(username);
+            if (!userId.equals(user.getUserId())) {
+                throw new BusinessException(401, "refreshToken无效");
+            }
+        } catch (AuthenticationException ex) {
+            throw new BusinessException(401, "用户不可用，请重新登录");
         }
         return buildLoginVo(userId, username);
     }

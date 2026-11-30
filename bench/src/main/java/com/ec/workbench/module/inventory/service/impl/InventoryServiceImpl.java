@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -46,16 +46,17 @@ public class InventoryServiceImpl implements InventoryService {
         }
 
         int before = p.getStockQuantity();
-        int after = before + dto.getChangeQty();
-        if (after < 0) {
-            throw new BusinessException(4004, "库存不足");
+        long calculated = (long) before + dto.getChangeQty();
+        if (calculated < p.getStockLocked() || calculated > Integer.MAX_VALUE) {
+            throw new BusinessException(4004, "可用库存不足或库存超出范围");
         }
+        int after = (int) calculated;
 
         inventoryMapper.updateProductStock(p.getId(), after, operatorId == null ? 0L : operatorId);
 
         InventoryRecord r = new InventoryRecord();
         r.setMerchantId(1L);
-        r.setRecordNo("IR" + System.currentTimeMillis() + ThreadLocalRandom.current().nextInt(100, 999));
+        r.setRecordNo("IR" + UUID.randomUUID().toString().replace("-", ""));
         r.setProductId(p.getId());
         r.setBizType(dto.getBizType());
         r.setBizNo(dto.getBizNo());

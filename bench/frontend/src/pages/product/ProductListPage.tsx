@@ -15,15 +15,18 @@ export default function ProductListPage(): JSX.Element {
 
   const load = async (): Promise<void> => {
     setLoading(true);
-    const res = await getProductPageApi(query);
-    setData(res.list);
-    setTotal(res.total);
-    setLoading(false);
+    try {
+      const res = await getProductPageApi(query);
+      setData(res.list);
+      setTotal(res.total);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     void load();
-  }, [query.pageNo, query.pageSize]);
+  }, [query]);
 
   const columns: ColumnsType<ProductVO> = [
     { title: '商品编码', dataIndex: 'productNo' },

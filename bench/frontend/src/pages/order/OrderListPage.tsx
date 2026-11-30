@@ -16,15 +16,18 @@ export default function OrderListPage(): JSX.Element {
 
   const load = async (): Promise<void> => {
     setLoading(true);
-    const res = await getOrderPageApi(query);
-    setData(res.list);
-    setTotal(res.total);
-    setLoading(false);
+    try {
+      const res = await getOrderPageApi(query);
+      setData(res.list);
+      setTotal(res.total);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     void load();
-  }, [query.pageNo, query.pageSize]);
+  }, [query]);
 
   const columns: ColumnsType<OrderVO> = [
     { title: '订单号', dataIndex: 'orderNo' },
@@ -41,7 +44,7 @@ export default function OrderListPage(): JSX.Element {
       render: (_, row) => (
         <Space>
           <PermissionButton perm="order:list" size="small" onClick={() => navigate(`/order/detail/${row.id}`)}>详情</PermissionButton>
-          <PermissionButton perm="order:list" size="small" onClick={async () => { await updateOrderStatusApi(row.id, 3); void load(); }}>完成</PermissionButton>
+          <PermissionButton perm="order:list" size="small" disabled={row.orderStatus !== 2 || row.payStatus !== 2 || row.deliveryStatus !== 2} onClick={async () => { await updateOrderStatusApi(row.id, 3); void load(); }}>完成</PermissionButton>
         </Space>
       )
     }

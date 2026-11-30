@@ -86,8 +86,8 @@ bench/
 Run under `bench` directory:
 
 ```bash
-mysql -uroot -p123456 < db/schema.sql
-mysql -uroot -p123456 < db/data.sql
+mysql -uroot -p < db/schema.sql
+mysql -uroot -p < db/data.sql
 ```
 
 Default database name: `ec_workbench`
