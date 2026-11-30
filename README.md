@@ -144,3 +144,7 @@ In `bench/db/data.sql`, sample accounts use placeholder `password_hash`. Replace
 
 - Build guide: [bench/BUILD_GUIDE.md](bench/BUILD_GUIDE.md)
 
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).
