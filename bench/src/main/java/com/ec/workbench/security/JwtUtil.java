@@ -21,15 +21,22 @@ public class JwtUtil {
     }
 
     public String generateToken(Long userId, String username) {
+        return generateAccessToken(userId, username, null);
+    }
+
+    public String generateAccessToken(Long userId, String username, Long sessionId) {
         long now = System.currentTimeMillis();
         long exp = now + jwtProperties.getExpireSeconds() * 1000;
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .setSubject(username)
                 .claim("uid", userId)
+                .claim("typ", "access")
                 .setIssuedAt(new Date(now))
-                .setExpiration(new Date(exp))
-                .signWith(key(), SignatureAlgorithm.HS256)
-                .compact();
+                .setExpiration(new Date(exp));
+        if (sessionId != null) {
+            builder.claim("sid", sessionId);
+        }
+        return builder.signWith(key(), SignatureAlgorithm.HS256).compact();
     }
 
     public Claims parseClaims(String token) {
@@ -45,8 +52,15 @@ public class JwtUtil {
         return uid == null ? null : Long.valueOf(uid.toString());
     }
 
+    public Long getSessionId(String token) {
+        Object sid = parseClaims(token).get("sid");
+        return sid == null ? null : Long.valueOf(sid.toString());
+    }
+
     public boolean isTokenValid(String token, String username) {
         Claims claims = parseClaims(token);
-        return username.equals(claims.getSubject()) && claims.getExpiration().after(new Date());
+        return username.equals(claims.getSubject())
+                && "access".equals(claims.get("typ", String.class))
+                && claims.getExpiration().after(new Date());
     }
 }

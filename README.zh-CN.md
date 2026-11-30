@@ -126,6 +126,8 @@ Vite 代理已预置：`/api -> http://localhost:8090`
 
 > 建议将 `deepseek.api-key` 通过环境变量或私密配置注入，不要在公开仓库暴露真实密钥。
 
+访问令牌默认 15 分钟，刷新会话默认 30 天。刷新凭证通过 HttpOnly Cookie 管理，不会保存在浏览器持久化状态中。已有数据库升级时先备份，然后按 `bench/db/migration/002_refresh_tokens.sql`、`003_inventory_idempotency.sql`、`004_rbac_action_permissions.sql` 顺序执行。库存幂等迁移前应检查并处理重复业务键。生产环境保持刷新 Cookie 的 Secure 选项启用。本地 HTTP 开发需要设置 `AUTH_REFRESH_COOKIE_SECURE=false`。
+
 ## 🔑 默认测试数据说明
 
 在 `bench/db/data.sql` 中，示例账号使用的是占位 `password_hash`，请替换为真实 BCrypt 哈希后再登录。

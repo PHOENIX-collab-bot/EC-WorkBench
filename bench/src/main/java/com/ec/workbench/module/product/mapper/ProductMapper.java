@@ -24,7 +24,7 @@ public interface ProductMapper {
 
     int insert(Product product);
 
-    int updateById(@Param("product") Product product, @Param("expectedStock") Integer expectedStock);
+    int updateById(Product product);
 
     int updateStatus(@Param("id") Long id,
                      @Param("status") Integer status,

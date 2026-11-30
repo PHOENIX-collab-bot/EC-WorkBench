@@ -21,7 +21,7 @@ export default function LoginPage(): JSX.Element {
     <div style={{ height: '100vh', display: 'grid', placeItems: 'center', background: '#f8f9fa' }}>
       <Card style={{ width: 420, borderRadius: 12, borderColor: '#dadce0' }}>
         <Typography.Title level={3} style={{ textAlign: 'center' }}>电商工作台登录</Typography.Title>
-        <Form<LoginRequest> layout="vertical" onFinish={onFinish} initialValues={{ username: 'admin', password: 'Admin@123' }}>
+        <Form<LoginRequest> layout="vertical" onFinish={onFinish}>
           <Form.Item label="用户名" name="username" rules={[{ required: true, message: '请输入用户名' }]}>
             <Input />
           </Form.Item>

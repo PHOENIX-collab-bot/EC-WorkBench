@@ -27,15 +27,10 @@ service.interceptors.response.use(
     if (error.response?.status === 401 && originalConfig && !originalConfig._retry && originalConfig.url !== '/auth/login') {
       originalConfig._retry = true;
       const { token, setLogin, logout } = useAuthStore.getState();
-      if (!token) {
-        logout();
-        location.href = '/login';
-        return Promise.reject(error);
-      }
 
       if (!refreshPromise) {
         refreshPromise = (async () => {
-          const refreshResp = await axios.post<Result<LoginResponse>>('/api/auth/refresh', { refreshToken: token }, { timeout: 10000 });
+          const refreshResp = await axios.post<Result<LoginResponse>>('/api/auth/refresh', {}, { timeout: 10000 });
           if (refreshResp.data.code !== 0) {
             throw new Error(refreshResp.data.message || '刷新失败');
           }

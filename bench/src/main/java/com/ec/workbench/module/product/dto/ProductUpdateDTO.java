@@ -31,9 +31,6 @@ public class ProductUpdateDTO {
     @DecimalMin(value = "0.00", message = "市场价不能小于0")
     private BigDecimal marketPrice;
 
-    @Min(value = 0, message = "库存不能小于0")
-    private Integer stockQuantity;
-
     @Min(value = 0, message = "库存预警值不能小于0")
     private Integer stockWarnThreshold;
 

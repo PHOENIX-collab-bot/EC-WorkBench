@@ -20,20 +20,20 @@ public class ProductCategoryController {
 
     private final ProductCategoryService categoryService;
 
-    @PreAuthorize("hasAnyAuthority('product:list', 'product:category:list')")
+    @PreAuthorize("hasAnyAuthority('product:list', 'product:read', 'product:category:list', 'product:category:read')")
     @GetMapping
     public Result<List<ProductCategoryVO>> list(@RequestParam(required = false) Integer status) {
         return Result.success(categoryService.list(status));
     }
 
-    @PreAuthorize("hasAuthority('product:category:list')")
+    @PreAuthorize("hasAuthority('product:category:create')")
     @PostMapping
     public Result<Void> create(@RequestBody @Valid ProductCategoryCreateDTO dto) {
         categoryService.create(dto, CurrentUserContext.getUserId());
         return Result.success();
     }
 
-    @PreAuthorize("hasAuthority('product:category:list')")
+    @PreAuthorize("hasAuthority('product:category:update')")
     @PutMapping("/{id}")
     public Result<Void> update(@PathVariable Long id, @RequestBody @Valid ProductCategoryUpdateDTO dto) {
         categoryService.update(id, dto, CurrentUserContext.getUserId());

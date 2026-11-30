@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Avatar, Button, Card, Col, Empty, FloatButton, Input, Modal, Row, Space, Spin, Statistic, Table, Tag, Tooltip, Typography } from 'antd';
+import { Alert, Avatar, Button, Card, Col, Empty, FloatButton, Input, Modal, Row, Space, Spin, Statistic, Table, Tag, Tooltip, Typography } from 'antd';
 import {
   ArrowUpOutlined,
   ShoppingCartOutlined,
@@ -18,25 +18,21 @@ import type { DashboardMetrics } from '@/types/dashboard';
 
 const { Text } = Typography;
 
+function formatGrowth(value: number | undefined): string {
+  return value == null ? '较昨日暂无数据' : `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
+}
+
 const defaultMetrics: DashboardMetrics = {
   orderToday: 0,
   salesToday: 0,
   productOnSale: 0,
-  stockWarnCount: 0
+  stockWarnCount: 0,
+  orderYesterday: 0,
+  salesYesterday: 0,
+  salesTarget: 100000,
+  productOffSale: 0,
+  stockWarnings: []
 };
-
-// 模拟库存预警详情数据
-interface StockWarnItem {
-  id: number;
-  productName: string;
-  stock: number;
-  minStock: number;
-}
-const mockStockWarnList: StockWarnItem[] = [
-  { id: 1, productName: 'iPhone 15 Pro', stock: 5, minStock: 10 },
-  { id: 2, productName: 'MacBook Air M3', stock: 3, minStock: 8 },
-  { id: 3, productName: 'AirPods Pro 2', stock: 8, minStock: 15 },
-];
 
 interface AssistantMessage {
   role: 'user' | 'assistant';
@@ -50,6 +46,8 @@ export default function DashboardPage(): JSX.Element {
   const [assistantLoading, setAssistantLoading] = useState(false);
   const [assistantQuestion, setAssistantQuestion] = useState('');
   const [assistantMessages, setAssistantMessages] = useState<AssistantMessage[]>([]);
+  const [dashboardLoading, setDashboardLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState(false);
 
   const metricCardStyle = {
     height: 120,
@@ -76,9 +74,19 @@ export default function DashboardPage(): JSX.Element {
     whiteSpace: 'nowrap'
   } as const;
 
-  useEffect(() => {
-    getDashboardMetricsApi().then(setMetrics).catch(() => setMetrics(defaultMetrics));
-  }, []);
+  const loadDashboard = async (): Promise<void> => {
+    setDashboardLoading(true);
+    setDashboardError(false);
+    try {
+      setMetrics(await getDashboardMetricsApi());
+    } catch {
+      setDashboardError(true);
+    } finally {
+      setDashboardLoading(false);
+    }
+  };
+
+  useEffect(() => { void loadDashboard(); }, []);
 
   useEffect(() => {
     const contentEl = document.querySelector('.ant-layout-content') as HTMLElement | null;
@@ -162,7 +170,7 @@ export default function DashboardPage(): JSX.Element {
         },
         data: [
           { value: metrics.productOnSale, name: '在售商品', itemStyle: { color: '#52c41a' } },
-          { value: metrics.stockWarnCount, name: '库存预警', itemStyle: { color: '#ff4d4f' } }
+          { value: metrics.productOffSale, name: '下架商品', itemStyle: { color: '#bfbfbf' } }
         ],
         animationType: 'scale',
         animationEasing: 'elasticOut'
@@ -200,7 +208,7 @@ export default function DashboardPage(): JSX.Element {
         formatter: '{value}%',
         color: '#1890ff'
       },
-      data: [{ value: Math.min((metrics.salesToday / 100000) * 100, 100) }]
+      data: [{ value: metrics.salesTarget > 0 ? Math.min((metrics.salesToday / metrics.salesTarget) * 100, 100) : 0 }]
     }]
   }), [metrics]);
 
@@ -209,26 +217,27 @@ export default function DashboardPage(): JSX.Element {
     { title: '商品名称', dataIndex: 'productName', key: 'productName' },
     {
       title: '当前库存',
-      dataIndex: 'stock',
+      dataIndex: 'stockQuantity',
       key: 'stock',
       render: (stock: number) => <Tag color="red">{stock}</Tag>
     },
     {
       title: '最低库存',
-      dataIndex: 'minStock',
+      dataIndex: 'stockWarnThreshold',
       key: 'minStock',
       render: (minStock: number) => <Text type="secondary">{minStock}</Text>
     },
     {
       title: '缺口',
       key: 'gap',
-      render: (_: any, record: StockWarnItem) => (
-        <Text type="danger">-{record.minStock - record.stock}</Text>
+      render: (_: unknown, record: DashboardMetrics['stockWarnings'][number]) => (
+        <Text type="danger">-{Math.max(record.stockWarnThreshold - record.stockQuantity, 0)}</Text>
       )
     }
   ];
 
-  const isEmpty = Object.values(metrics).every((v) => v === 0);
+  const isEmpty = metrics.orderToday === 0 && metrics.salesToday === 0
+    && metrics.productOnSale === 0 && metrics.stockWarnCount === 0;
 
   const askAssistant = async (questionParam?: string): Promise<void> => {
     const question = (questionParam ?? assistantQuestion).trim();
@@ -256,6 +265,14 @@ export default function DashboardPage(): JSX.Element {
       void askAssistant('请基于当前仪表盘数据，给出问题诊断、改进方向、风险提醒和可执行建议。');
     }
   };
+
+  if (dashboardLoading) {
+    return <div className="page-card"><Card><Spin tip="正在加载经营数据..." /></Card></div>;
+  }
+
+  if (dashboardError) {
+    return <div className="page-card"><Alert type="error" showIcon message="经营数据加载失败" action={<Button onClick={() => void loadDashboard()}>重试</Button>} /></div>;
+  }
 
   if (isEmpty) {
     return (
@@ -289,8 +306,8 @@ export default function DashboardPage(): JSX.Element {
                 />
               </Col>
               <Col style={trendTagColStyle}>
-                <Tooltip title="较昨日上涨">
-                  <Tag icon={<ArrowUpOutlined />} color="success" style={trendTagStyle}>+12%</Tag>
+                <Tooltip title="与昨日订单数相比">
+                  <Tag icon={metrics.orderGrowthRate != null && metrics.orderGrowthRate >= 0 ? <ArrowUpOutlined /> : undefined} color={metrics.orderGrowthRate != null && metrics.orderGrowthRate >= 0 ? 'success' : 'default'} style={trendTagStyle}>{formatGrowth(metrics.orderGrowthRate)}</Tag>
                 </Tooltip>
               </Col>
             </Row>
@@ -318,8 +335,8 @@ export default function DashboardPage(): JSX.Element {
                 />
               </Col>
               <Col style={trendTagColStyle}>
-                <Tooltip title="较昨日上涨">
-                  <Tag icon={<ArrowUpOutlined />} color="success" style={trendTagStyle}>+8%</Tag>
+                <Tooltip title="与昨日已支付销售额相比">
+                  <Tag icon={metrics.salesGrowthRate != null && metrics.salesGrowthRate >= 0 ? <ArrowUpOutlined /> : undefined} color={metrics.salesGrowthRate != null && metrics.salesGrowthRate >= 0 ? 'success' : 'default'} style={trendTagStyle}>{formatGrowth(metrics.salesGrowthRate)}</Tag>
                 </Tooltip>
               </Col>
             </Row>
@@ -394,7 +411,7 @@ export default function DashboardPage(): JSX.Element {
         >
           <Table
             columns={stockColumns}
-            dataSource={mockStockWarnList}
+            dataSource={metrics.stockWarnings}
             rowKey="id"
             pagination={false}
             size="small"
@@ -430,7 +447,7 @@ export default function DashboardPage(): JSX.Element {
               <Card title="销售目标进度" hoverable>
                 <ReactECharts option={gaugeOption} style={{ height: 180 }} />
                 <div style={{ textAlign: 'center', marginTop: -30 }}>
-                  <Text type="secondary">日目标: ¥100,000</Text>
+                  <Text type="secondary">日目标: ¥{metrics.salesTarget.toLocaleString()}</Text>
                 </div>
               </Card>
             </Col>

@@ -15,8 +15,9 @@ function AuthGuard({ children }: { children: JSX.Element }): JSX.Element {
   return children;
 }
 
-function PermissionWrap({ perm, children }: { perm?: string; children: JSX.Element }): JSX.Element {
-  if (!hasPerm(perm)) {
+function PermissionWrap({ perm, children }: { perm?: string | string[]; children: JSX.Element }): JSX.Element {
+  const allowed = Array.isArray(perm) ? perm.some((item) => hasPerm(item)) : hasPerm(perm);
+  if (!allowed) {
     return <Result status="403" title="403" subTitle="没有访问权限" />;
   }
   return children;

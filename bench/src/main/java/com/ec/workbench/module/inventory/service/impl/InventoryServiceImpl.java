@@ -39,10 +39,15 @@ public class InventoryServiceImpl implements InventoryService {
         if (dto.getChangeQty() == 0) {
             throw new BusinessException(4004, "变更数量不能为0");
         }
-
+        if (dto.getBizNo() == null || dto.getBizNo().isBlank()) {
+            throw new BusinessException(4004, "业务单号不能为空，用于防止重复调整库存");
+        }
         Product p = inventoryMapper.selectProductById(dto.getProductId());
         if (p == null || p.getIsDeleted() == 1) {
             throw new BusinessException(404, "商品不存在");
+        }
+        if (inventoryMapper.selectByBizKey(dto.getProductId(), dto.getBizType(), dto.getBizNo()) != null) {
+            throw new BusinessException(409, "该业务单号已经生成过库存流水");
         }
 
         int before = p.getStockQuantity();
@@ -52,7 +57,9 @@ public class InventoryServiceImpl implements InventoryService {
         }
         int after = (int) calculated;
 
-        inventoryMapper.updateProductStock(p.getId(), after, operatorId == null ? 0L : operatorId);
+        if (inventoryMapper.updateProductStock(p.getId(), after, operatorId == null ? 0L : operatorId) != 1) {
+            throw new BusinessException(409, "库存更新冲突，请刷新后重试");
+        }
 
         InventoryRecord r = new InventoryRecord();
         r.setMerchantId(1L);

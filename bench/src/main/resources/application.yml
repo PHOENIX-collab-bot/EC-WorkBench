@@ -16,9 +16,15 @@ mybatis:
     log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
 jwt:
   secret: ${JWT_SECRET}
-  expire-seconds: 7200
+  expire-seconds: ${JWT_ACCESS_EXPIRE_SECONDS:900}
+  refresh-expire-seconds: ${JWT_REFRESH_EXPIRE_SECONDS:2592000}
   token-prefix: "Bearer "
   header-name: "Authorization"
 deepseek:
   api-key: ${DEEPSEEK_API_KEY:}
   api-url: https://api.deepseek.com/chat/completions
+dashboard:
+  daily-sales-target: ${DASHBOARD_DAILY_SALES_TARGET:100000}
+auth:
+  refresh-cookie:
+    secure: ${AUTH_REFRESH_COOKIE_SECURE:true}

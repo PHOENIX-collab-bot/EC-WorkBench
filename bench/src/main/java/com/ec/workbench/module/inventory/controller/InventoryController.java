@@ -23,20 +23,20 @@ public class InventoryController {
 
     private final InventoryService inventoryService;
 
-    @PreAuthorize("hasAuthority('inventory:warn:list')")
+    @PreAuthorize("hasAnyAuthority('inventory:warn:list', 'inventory:warn:read')")
     @GetMapping("/warn")
     public Result<PageResult<InventoryWarnVO>> warnPage(@Valid InventoryWarnQueryDTO query) {
         return Result.success(inventoryService.warnPage(query));
     }
 
-    @PreAuthorize("hasAuthority('inventory:record:list')")
+    @PreAuthorize("hasAuthority('inventory:record:create')")
     @PostMapping("/records")
     public Result<Void> addRecord(@RequestBody @Valid InventoryRecordCreateDTO dto) {
         inventoryService.addRecord(dto, CurrentUserContext.getUserId());
         return Result.success();
     }
 
-    @PreAuthorize("hasAuthority('inventory:record:list')")
+    @PreAuthorize("hasAnyAuthority('inventory:record:list', 'inventory:record:read')")
     @GetMapping("/records")
     public Result<PageResult<InventoryRecordVO>> recordPage(@Valid InventoryRecordPageQueryDTO query) {
         return Result.success(inventoryService.recordPage(query));

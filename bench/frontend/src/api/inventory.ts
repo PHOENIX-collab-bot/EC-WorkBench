@@ -19,7 +19,7 @@ export function getInventoryRecordPageApi(params: {
 export function addInventoryRecordApi(data: {
   productId: number;
   bizType: number;
-  bizNo?: string;
+  bizNo: string;
   changeQty: number;
   remark?: string;
 }): Promise<void> {

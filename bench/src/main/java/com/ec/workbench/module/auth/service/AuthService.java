@@ -7,4 +7,8 @@ public interface AuthService {
     LoginVO login(LoginRequest request);
 
     LoginVO refresh(String refreshToken);
+
+    void logout(String refreshToken);
+
+    long refreshTokenLifetimeSeconds();
 }

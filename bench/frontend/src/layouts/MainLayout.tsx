@@ -16,6 +16,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import type { MenuProps } from 'antd';
 import type { MenuItem } from '@/types/menu';
 import { getMyMenusApi } from '@/api/menu';
+import { logoutApi } from '@/api/auth';
 import { useAuthStore } from '@/store/auth';
 
 const { Header, Sider, Content } = Layout;
@@ -89,9 +90,13 @@ export default function MainLayout(): JSX.Element {
       key: 'logout',
       icon: <LogoutOutlined />,
       label: '退出登录',
-      onClick: () => {
-        logout();
-        navigate('/login');
+      onClick: async () => {
+        try {
+          await logoutApi().catch(() => undefined);
+        } finally {
+          logout();
+          navigate('/login');
+        }
       }
     }
   ];

@@ -7,11 +7,11 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 @RestController
-@PreAuthorize("hasAuthority('sys:role:list')")
 @RequestMapping("/api/sys/roles")
 @RequiredArgsConstructor
 public class SysRoleController {
     private final SysRoleService sysRoleService;
     @GetMapping
+    @PreAuthorize("hasAnyAuthority('sys:role:list', 'sys:role:read')")
     public Result<List<SysRoleVO>> list(){ return Result.success(sysRoleService.list()); }
 }

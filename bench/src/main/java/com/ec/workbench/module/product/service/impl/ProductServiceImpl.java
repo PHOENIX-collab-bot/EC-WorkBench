@@ -11,8 +11,11 @@ import com.ec.workbench.module.product.mapper.ProductMapper;
 import com.ec.workbench.module.product.service.ProductService;
 import com.ec.workbench.module.product.vo.ProductDetailVO;
 import com.ec.workbench.module.product.vo.ProductVO;
+import com.ec.workbench.module.inventory.dto.InventoryRecordCreateDTO;
+import com.ec.workbench.module.inventory.service.InventoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -21,6 +24,7 @@ import java.util.List;
 public class ProductServiceImpl implements ProductService {
 
     private final ProductMapper productMapper;
+    private final InventoryService inventoryService;
 
     @Override
     public PageResult<ProductVO> page(ProductPageQueryDTO query) {
@@ -40,6 +44,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void create(ProductCreateDTO dto, Long operatorId) {
         Product p = new Product();
         p.setMerchantId(1L);
@@ -53,7 +58,7 @@ public class ProductServiceImpl implements ProductService {
         p.setSalePrice(dto.getSalePrice());
         p.setCostPrice(dto.getCostPrice() == null ? dto.getSalePrice() : dto.getCostPrice());
         p.setMarketPrice(dto.getMarketPrice() == null ? dto.getSalePrice() : dto.getMarketPrice());
-        p.setStockQuantity(dto.getStockQuantity());
+        p.setStockQuantity(0);
         p.setStockWarnThreshold(dto.getStockWarnThreshold());
         p.setStockLocked(0);
         p.setSaleCount(0);
@@ -64,6 +69,15 @@ public class ProductServiceImpl implements ProductService {
         p.setCreatedBy(operatorId == null ? 0L : operatorId);
         p.setUpdatedBy(operatorId == null ? 0L : operatorId);
         productMapper.insert(p);
+        if (dto.getStockQuantity() != null && dto.getStockQuantity() > 0) {
+            InventoryRecordCreateDTO initialStock = new InventoryRecordCreateDTO();
+            initialStock.setProductId(p.getId());
+            initialStock.setBizType(6);
+            initialStock.setBizNo("PRODUCT-INIT-" + p.getId());
+            initialStock.setChangeQty(dto.getStockQuantity());
+            initialStock.setRemark("商品创建时的初始库存");
+            inventoryService.addRecord(initialStock, operatorId);
+        }
     }
 
     @Override
@@ -83,16 +97,10 @@ public class ProductServiceImpl implements ProductService {
         p.setSalePrice(dto.getSalePrice());
         p.setCostPrice(dto.getCostPrice());
         p.setMarketPrice(dto.getMarketPrice());
-        p.setStockQuantity(dto.getStockQuantity());
         p.setStockWarnThreshold(dto.getStockWarnThreshold());
         p.setRemark(dto.getRemark());
         p.setUpdatedBy(operatorId == null ? 0L : operatorId);
-        if (dto.getStockQuantity() != null && dto.getStockQuantity() < old.getStockLocked()) {
-            throw new BusinessException(4004, "库存不能小于已锁定库存");
-        }
-        if (productMapper.updateById(p, old.getStockQuantity()) == 0) {
-            throw new BusinessException(409, "商品库存已变更，请刷新后重试");
-        }
+        productMapper.updateById(p);
     }
 
     @Override

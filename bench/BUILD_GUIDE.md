@@ -90,6 +90,8 @@ new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("y
 
 启动前必须在终端或 IDE 中设置 `DB_PASS` 和至少 32 字节的 `JWT_SECRET`。AI 功能还需要 `DEEPSEEK_API_KEY`。项目不会自动将 `.env` 文件加载为 Spring Boot 环境变量。
 
+认证使用 15 分钟访问令牌和默认 30 天的刷新会话。刷新令牌只通过 HttpOnly Cookie 传输。生产环境保持 `AUTH_REFRESH_COOKIE_SECURE=true`，本地 HTTP 开发可设置为 `false`。已有数据库升级前先备份，再按顺序运行 `db/migration/002_refresh_tokens.sql`、`003_inventory_idempotency.sql` 和 `004_rbac_action_permissions.sql`。运行 003 前，先确认库存流水中没有重复的商户、商品、业务类型和业务单号组合。升级后用户须重新登录。
+
 建议使用环境变量注入敏感配置（示例）：
 
 ```yaml

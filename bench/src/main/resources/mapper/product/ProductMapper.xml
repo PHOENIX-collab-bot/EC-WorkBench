@@ -88,24 +88,20 @@
     <update id="updateById">
         UPDATE product
         <set>
-            category_id = #{product.categoryId},
-            product_name = #{product.productName},
-            sub_title = #{product.subTitle},
-            brand_name = #{product.brandName},
-            <if test="product.unitName != null">unit_name = #{product.unitName},</if>
-            main_image = #{product.mainImage},
-            sale_price = #{product.salePrice},
-            <if test="product.costPrice != null">cost_price = #{product.costPrice},</if>
-            <if test="product.marketPrice != null">market_price = #{product.marketPrice},</if>
-            <if test="product.stockQuantity != null">stock_quantity = #{product.stockQuantity},</if>
-            <if test="product.stockWarnThreshold != null">stock_warn_threshold = #{product.stockWarnThreshold},</if>
-            remark = #{product.remark},
-            updated_by = #{product.updatedBy}
+            category_id = #{categoryId},
+            product_name = #{productName},
+            sub_title = #{subTitle},
+            brand_name = #{brandName},
+            <if test="unitName != null">unit_name = #{unitName},</if>
+            main_image = #{mainImage},
+            sale_price = #{salePrice},
+            <if test="costPrice != null">cost_price = #{costPrice},</if>
+            <if test="marketPrice != null">market_price = #{marketPrice},</if>
+            <if test="stockWarnThreshold != null">stock_warn_threshold = #{stockWarnThreshold},</if>
+            remark = #{remark},
+            updated_by = #{updatedBy}
         </set>
-        WHERE id = #{product.id} AND merchant_id = 1 AND is_deleted = 0
-        <if test="product.stockQuantity != null">
-            AND stock_quantity = #{expectedStock} AND stock_locked &lt;= #{product.stockQuantity}
-        </if>
+        WHERE id = #{id} AND merchant_id = 1 AND is_deleted = 0
     </update>
 
     <update id="updateStatus">

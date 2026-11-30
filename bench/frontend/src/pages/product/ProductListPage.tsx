@@ -43,9 +43,9 @@ export default function ProductListPage(): JSX.Element {
       title: '操作',
       render: (_, row) => (
         <Space>
-          <PermissionButton perm="product:list" size="small" onClick={() => navigate(`/product/edit/${row.id}`)}>编辑</PermissionButton>
+          <PermissionButton perm="product:update" size="small" onClick={() => navigate(`/product/edit/${row.id}`)}>编辑</PermissionButton>
           <PermissionButton
-            perm="product:list"
+            perm="product:status"
             size="small"
             onClick={async () => {
               await updateProductStatusApi(row.id, row.status === 1 ? 0 : 1);
@@ -65,8 +65,8 @@ export default function ProductListPage(): JSX.Element {
         <Form.Item name="productNo"><Input placeholder="商品编码" /></Form.Item>
         <Form.Item name="productName"><Input placeholder="商品名称" /></Form.Item>
         <Form.Item name="status"><Select style={{ width: 120 }} allowClear options={[{ label: '上架', value: 1 }, { label: '下架', value: 0 }]} /></Form.Item>
-        <Form.Item><PermissionButton perm="product:list" type="primary" htmlType="submit">查询</PermissionButton></Form.Item>
-        <Form.Item><PermissionButton perm="product:list" onClick={() => navigate('/product/create')}>新增商品</PermissionButton></Form.Item>
+        <Form.Item><PermissionButton perm="product:read" type="primary" htmlType="submit">查询</PermissionButton></Form.Item>
+        <Form.Item><PermissionButton perm="product:create" onClick={() => navigate('/product/create')}>新增商品</PermissionButton></Form.Item>
       </Form>
       <Table
         style={{ marginTop: 16 }}
